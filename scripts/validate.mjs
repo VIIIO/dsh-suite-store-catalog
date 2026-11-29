@@ -339,11 +339,39 @@ export function validateSubmission(doc, expected, catalogue, categories) {
       // Absent unless at least one locale is present: `description: {}` reads as
       // "has a description" to every consumer and renders an empty block.
       description: localizedOrUndefined(entry.description),
-      stars: typeof entry.stars === 'number' ? entry.stars : undefined,
+      // Popularity values are nullable upstream. `0` is a real measurement, so
+      // only missing/non-numeric/negative/non-finite values are omitted.
+      stars: typeof entry.stars === 'number' && Number.isFinite(entry.stars) && entry.stars >= 0
+        ? entry.stars
+        : undefined,
+      starsCheckedAt: entry.starsCheckedAt === null
+        ? null
+        : typeof entry.starsCheckedAt === 'string' && entry.starsCheckedAt !== ''
+          ? entry.starsCheckedAt
+          : undefined,
       // Present only when the registry could be asked and the package declares
       // one. A missing value means "unknown", never "no requirement".
       engines: catalogue.engines?.get(install.npm ?? '') ?? undefined,
-      downloads: typeof entry.downloads === 'number' ? entry.downloads : undefined,
+      downloads: entry.downloads === null
+        ? null
+        : typeof entry.downloads === 'number' && Number.isFinite(entry.downloads) && entry.downloads >= 0
+          ? entry.downloads
+          : undefined,
+      downloadsStart: entry.downloadsStart === null
+        ? null
+        : typeof entry.downloadsStart === 'string' && entry.downloadsStart !== ''
+          ? entry.downloadsStart
+          : undefined,
+      downloadsEnd: entry.downloadsEnd === null
+        ? null
+        : typeof entry.downloadsEnd === 'string' && entry.downloadsEnd !== ''
+          ? entry.downloadsEnd
+          : undefined,
+      downloadsCheckedAt: entry.downloadsCheckedAt === null
+        ? null
+        : typeof entry.downloadsCheckedAt === 'string' && entry.downloadsCheckedAt !== ''
+          ? entry.downloadsCheckedAt
+          : undefined,
       capabilities: Array.isArray(entry.capabilities) ? entry.capabilities : [],
       capabilityRedLines: Array.isArray(entry.capabilityRedLines) ? entry.capabilityRedLines : [],
       ...(reason === undefined ? {} : { reason }),

@@ -124,7 +124,12 @@ before(async () => {
       owner: ref.split('/')[0],
       name: ref.split('/')[1],
       description: 'probe member',
-      stars: 10,
+      stars: ref.endsWith('/gamma') ? null : ref.endsWith('/alpha') ? 0 : 10,
+      starsCheckedAt: ref.endsWith('/gamma') ? null : '2026-11-29T03:37:56.021Z',
+      downloads: ref.endsWith('/gamma') ? null : ref.endsWith('/alpha') ? 0 : 4321,
+      downloadsStart: ref.endsWith('/gamma') ? null : '2026-10-30',
+      downloadsEnd: ref.endsWith('/gamma') ? null : '2026-11-28',
+      downloadsCheckedAt: ref.endsWith('/gamma') ? null : '2026-11-29',
       default_branch: 'main',
       pushed_at: '2026-01-01T00:00:00Z',
       created_at: '2025-01-01T00:00:00Z',
@@ -178,6 +183,66 @@ describe('a version bump, end to end', () => {
     // the tags. The fixture's two members both declare none, so the array is
     // present and empty rather than missing.
     assert.ok(Array.isArray(card.capabilities))
+
+    // Popularity values and their provenance are copied onto each member. Zero
+    // is data, not absence, and none of these fields are bundle-level averages.
+    assert.deepEqual(
+      card.members.map((member) => ({
+        key: member.key,
+        stars: member.stars,
+        starsCheckedAt: member.starsCheckedAt,
+        downloads: member.downloads,
+        downloadsStart: member.downloadsStart,
+        downloadsEnd: member.downloadsEnd,
+        downloadsCheckedAt: member.downloadsCheckedAt,
+      })),
+      [
+        {
+          key: 'probe/alpha',
+          stars: 0,
+          starsCheckedAt: '2026-11-29T03:37:56.021Z',
+          downloads: 0,
+          downloadsStart: '2026-10-30',
+          downloadsEnd: '2026-11-28',
+          downloadsCheckedAt: '2026-11-29',
+        },
+        {
+          key: 'probe/beta',
+          stars: 10,
+          starsCheckedAt: '2026-11-29T03:37:56.021Z',
+          downloads: 4321,
+          downloadsStart: '2026-10-30',
+          downloadsEnd: '2026-11-28',
+          downloadsCheckedAt: '2026-11-29',
+        },
+      ],
+    )
+  })
+
+  it('keeps null popularity provenance for future clients without emitting a null star count', async () => {
+    await rm(join(sandbox, 'suites'), { recursive: true, force: true })
+    await writeVersion('1.0.1')
+
+    const built = await sandboxRun('catalog.mjs', ['build', '--index', indexPath])
+    assert.equal(built.ok, true, built.text)
+
+    const card = JSON.parse(await readFile(join(sandbox, 'dist/index.json'), 'utf8')).bundles[0]
+    const gamma = card.members.find((member) => member.key === 'probe/gamma')
+    assert.deepEqual({
+      stars: gamma.stars,
+      starsCheckedAt: gamma.starsCheckedAt,
+      downloads: gamma.downloads,
+      downloadsStart: gamma.downloadsStart,
+      downloadsEnd: gamma.downloadsEnd,
+      downloadsCheckedAt: gamma.downloadsCheckedAt,
+    }, {
+      stars: undefined,
+      starsCheckedAt: null,
+      downloads: null,
+      downloadsStart: null,
+      downloadsEnd: null,
+      downloadsCheckedAt: null,
+    })
   })
 
   it('publishes the icon on the card', async () => {

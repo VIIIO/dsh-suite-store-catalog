@@ -299,6 +299,11 @@ export function renderBundle(submission, derived) {
     ...(member.npm === null ? {} : { npm: member.npm }),
     repo: member.repo,
     ...(member.stars === undefined ? {} : { stars: member.stars }),
+    ...(member.starsCheckedAt === undefined ? {} : { starsCheckedAt: member.starsCheckedAt }),
+    ...(member.downloads === undefined ? {} : { downloads: member.downloads }),
+    ...(member.downloadsStart === undefined ? {} : { downloadsStart: member.downloadsStart }),
+    ...(member.downloadsEnd === undefined ? {} : { downloadsEnd: member.downloadsEnd }),
+    ...(member.downloadsCheckedAt === undefined ? {} : { downloadsCheckedAt: member.downloadsCheckedAt }),
     ...(member.reason === undefined ? {} : { reason: member.reason }),
     ...(member.description === undefined ? {} : { description: member.description }),
     // The declared dsh range, when the registry knew it. The sheet shows it so
