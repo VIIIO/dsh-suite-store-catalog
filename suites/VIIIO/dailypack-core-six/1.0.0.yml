@@ -1,0 +1,18 @@
+id: "dailypack-core-six"
+owner: "VIIIO"
+version: "1.0.0"
+title:
+  en: "DSH Six daily basics"
+  zh: "DSH日常底座六件套"
+summary:
+  en: "Persona Basic memory, context, compression, gen-UI, small talk and vision"
+  zh: "DSH基础设施，包括人设记忆、上下文洞察、压缩、生成式界面、主动搭话与看图"
+category:
+  primary: "getting-started"
+members:
+  - plugin: "Scorp1o117/dsh-soul-md"
+  - plugin: "bowenliang123/dsh-context"
+  - plugin: "ranxianglei/billion-context"
+  - plugin: "lhuans/dsh-genui"
+  - plugin: "Yuuyuko-uu/dsh-speak-up"
+  - plugin: "liustack/modlens"
